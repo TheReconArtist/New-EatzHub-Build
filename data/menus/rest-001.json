@@ -1,0 +1,135 @@
+{
+  "categories": [
+    {
+      "id": "cat-001",
+      "name": "Appetizers",
+      "items": [
+        {
+          "id": "item-001",
+          "name": "Bruschetta",
+          "desc": "Toasted bread with fresh tomatoes, garlic, and basil",
+          "priceCents": 895,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": []
+        },
+        {
+          "id": "item-002",
+          "name": "Mozzarella Sticks",
+          "desc": "Crispy fried mozzarella with marinara sauce",
+          "priceCents": 795,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": []
+        }
+      ]
+    },
+    {
+      "id": "cat-002",
+      "name": "Pizza",
+      "items": [
+        {
+          "id": "item-003",
+          "name": "Margherita Pizza",
+          "desc": "Classic pizza with tomato sauce, mozzarella, and fresh basil",
+          "priceCents": 1495,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": [
+            {
+              "id": "mod-001",
+              "name": "Size",
+              "min": 1,
+              "max": 1,
+              "options": [
+                { "id": "opt-001", "name": "Small (10\")", "priceCents": 0 },
+                { "id": "opt-002", "name": "Medium (12\")", "priceCents": 300 },
+                { "id": "opt-003", "name": "Large (14\")", "priceCents": 600 }
+              ]
+            },
+            {
+              "id": "mod-002",
+              "name": "Extra Toppings",
+              "min": 0,
+              "max": 5,
+              "options": [
+                { "id": "opt-004", "name": "Extra Cheese", "priceCents": 200 },
+                { "id": "opt-005", "name": "Pepperoni", "priceCents": 250 },
+                { "id": "opt-006", "name": "Mushrooms", "priceCents": 150 },
+                { "id": "opt-007", "name": "Olives", "priceCents": 150 },
+                { "id": "opt-008", "name": "Bell Peppers", "priceCents": 150 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "item-004",
+          "name": "Pepperoni Pizza",
+          "desc": "Loaded with pepperoni and mozzarella cheese",
+          "priceCents": 1695,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": [
+            {
+              "id": "mod-001",
+              "name": "Size",
+              "min": 1,
+              "max": 1,
+              "options": [
+                { "id": "opt-001", "name": "Small (10\")", "priceCents": 0 },
+                { "id": "opt-002", "name": "Medium (12\")", "priceCents": 300 },
+                { "id": "opt-003", "name": "Large (14\")", "priceCents": 600 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-003",
+      "name": "Pasta",
+      "items": [
+        {
+          "id": "item-005",
+          "name": "Spaghetti Carbonara",
+          "desc": "Creamy pasta with bacon, eggs, and parmesan",
+          "priceCents": 1395,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": [
+            {
+              "id": "mod-003",
+              "name": "Add Protein",
+              "min": 0,
+              "max": 1,
+              "options": [
+                { "id": "opt-009", "name": "Grilled Chicken", "priceCents": 400 },
+                { "id": "opt-010", "name": "Shrimp", "priceCents": 600 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "item-006",
+          "name": "Fettuccine Alfredo",
+          "desc": "Rich and creamy alfredo sauce with fettuccine pasta",
+          "priceCents": 1295,
+          "imageUrl": "/placeholder.svg?height=200&width=300",
+          "available": true,
+          "modifiers": [
+            {
+              "id": "mod-003",
+              "name": "Add Protein",
+              "min": 0,
+              "max": 1,
+              "options": [
+                { "id": "opt-009", "name": "Grilled Chicken", "priceCents": 400 },
+                { "id": "opt-010", "name": "Shrimp", "priceCents": 600 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

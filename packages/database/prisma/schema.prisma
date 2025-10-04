@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  RESTAURANT_OWNER
+  DRIVER
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  DELIVERING
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  role          UserRole
+  firstName     String?
+  lastName      String?
+  phone         String?
+  avatar        String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  restaurants   Restaurant[]
+  orders        Order[]
+  reviews       Review[]
+  driverProfile Driver?
+  
+  @@index([email])
+  @@index([role])
+}
+
+model Restaurant {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  description     String?
+  logo            String?
+  coverImage      String?
+  address         String
+  city            String
+  state           String
+  zipCode         String
+  latitude        Float?
+  longitude       Float?
+  phone           String
+  email           String
+  isActive        Boolean   @default(true)
+  rating          Float     @default(0)
+  totalReviews    Int       @default(0)
+  stripeAccountId String?
+  commissionRate  Float     @default(0.12) // 12% default
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  ownerId         String
+  owner           User      @relation(fields: [ownerId], references: [id])
+  menuItems       MenuItem[]
+  orders          Order[]
+  reviews         Review[]
+  
+  @@index([slug])
+  @@index([ownerId])
+  @@index([isActive])
+}
+
+model MenuItem {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  image         String?
+  category      String
+  isAvailable   Boolean   @default(true)
+  preparationTime Int     @default(15) // minutes
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orderItems    OrderItem[]
+  
+  @@index([restaurantId])
+  @@index([category])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  status            OrderStatus   @default(PENDING)
+  paymentStatus     PaymentStatus @default(PENDING)
+  subtotal          Float
+  deliveryFee       Float
+  staticFee         Float         @default(0)
+  dynamicFee        Float         @default(0)
+  tax               Float
+  total             Float
+  stripePaymentId   String?
+  deliveryAddress   String
+  deliveryLatitude  Float?
+  deliveryLongitude Float?
+  specialInstructions String?
+  estimatedDeliveryTime DateTime?
+  actualDeliveryTime    DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  
+  // Relations
+  customerId    String
+  customer      User          @relation(fields: [customerId], references: [id])
+  restaurantId  String
+  restaurant    Restaurant    @relation(fields: [restaurantId], references: [id])
+  driverId      String?
+  driver        Driver?       @relation(fields: [driverId], references: [id])
+  items         OrderItem[]
+  review        Review?
+  
+  @@index([orderNumber])
+  @@index([customerId])
+  @@index([restaurantId])
+  @@index([driverId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  quantity    Int
+  price       Float
+  specialNotes String?
+  
+  // Relations
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id])
+  
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model Driver {
+  id              String    @id @default(cuid())
+  vehicleType     String
+  vehicleNumber   String
+  licenseNumber   String
+  isAvailable     Boolean   @default(true)
+  currentLatitude Float?
+  currentLongitude Float?
+  rating          Float     @default(0)
+  totalDeliveries Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id])
+  orders          Order[]
+  
+  @@index([userId])
+  @@index([isAvailable])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  rating      Int      // 1-5
+  comment     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  orderId     String   @unique
+  order       Order    @relation(fields: [orderId], references: [id])
+  customerId  String
+  customer    User     @relation(fields: [customerId], references: [id])
+  restaurantId String
+  restaurant  Restaurant @relation(fields: [restaurantId], references: [id])
+  
+  @@index([restaurantId])
+  @@index([customerId])
+  @@index([rating])
+}
+
+model Analytics {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  metric      String   // orders, sales, views, etc.
+  value       Float
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  
+  @@index([date])
+  @@index([metric])
+}

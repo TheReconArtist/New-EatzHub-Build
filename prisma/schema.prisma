@@ -1,0 +1,296 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String?
+  email          String   @unique
+  role           Role     @default(CUSTOMER)
+  hashedPassword String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  orders    Order[]
+  favorites Favorite[]
+
+  @@map("users")
+}
+
+model City {
+  id     String @id @default(cuid())
+  name   String
+  slug   String @unique
+  region String?
+
+  // Relations
+  restaurants Restaurant[]
+
+  @@map("cities")
+}
+
+model Cuisine {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  // Relations
+  restaurantCuisines RestaurantCuisine[]
+
+  @@map("cuisines")
+}
+
+model Restaurant {
+  id               String  @id @default(cuid())
+  name             String
+  slug             String  @unique
+  cityId           String
+  rating           Float   @default(0)
+  priceTier        Int     @default(1) // 1-4 ($, $$, $$$, $$$$)
+  coverImage       String?
+  etaMin           Int     @default(20)
+  etaMax           Int     @default(40)
+  deliveryFeeCents Int     @default(199) // $1.99 in cents
+  isOpen           Boolean @default(true)
+  address          String
+  lat              Float?
+  lng              Float?
+  hoursJson        Json?   // Store hours as JSON
+  phone            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  version          Int     @default(1)
+
+  // Relations
+  city               City                @relation(fields: [cityId], references: [id])
+  restaurantCuisines RestaurantCuisine[]
+  menuCategories     MenuCategory[]
+  menuItems          MenuItem[]
+  orders             Order[]
+  favorites          Favorite[]
+
+  @@map("restaurants")
+}
+
+model RestaurantCuisine {
+  restaurantId String
+  cuisineId    String
+
+  // Relations
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  cuisine    Cuisine    @relation(fields: [cuisineId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, cuisineId])
+  @@map("restaurant_cuisines")
+}
+
+model MenuCategory {
+  id           String @id @default(cuid())
+  restaurantId String
+  name         String
+  sortOrder    Int    @default(0)
+  version      Int    @default(1)
+
+  // Relations
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuItems  MenuItem[]
+
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id           String  @id @default(cuid())
+  restaurantId String
+  categoryId   String
+  name         String
+  description  String?
+  priceCents   Int
+  photoUrl     String?
+  tagsJson     Json?   // Store tags as JSON array
+  allergensJson Json?  // Store allergens as JSON array
+  isAvailable  Boolean @default(true)
+  calories     Int?
+  version      Int     @default(1)
+
+  // Relations
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category     MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  optionGroups OptionGroup[]
+  orderItems   OrderItem[]
+
+  @@map("menu_items")
+}
+
+model OptionGroup {
+  id         String  @id @default(cuid())
+  menuItemId String
+  name       String
+  required   Boolean @default(false)
+  minChoices Int     @default(0)
+  maxChoices Int     @default(1)
+  sortOrder  Int     @default(0)
+
+  // Relations
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options  Option[]
+
+  @@map("option_groups")
+}
+
+model Option {
+  id               String @id @default(cuid())
+  optionGroupId    String
+  name             String
+  priceDeltaCents  Int    @default(0) // Additional cost in cents
+  sortOrder        Int    @default(0)
+
+  // Relations
+  optionGroup      OptionGroup       @relation(fields: [optionGroupId], references: [id], onDelete: Cascade)
+  orderItemOptions OrderItemOption[]
+
+  @@map("options")
+}
+
+model Order {
+  id                String         @id @default(cuid())
+  userId            String
+  restaurantId      String
+  status            OrderStatus    @default(CREATED)
+  subtotalCents     Int
+  taxCents          Int
+  deliveryFeeCents  Int
+  serviceFeeCents   Int
+  tipCents          Int            @default(0)
+  totalCents        Int
+  addressJson       Json           // Store delivery address as JSON
+  deliveryMethod    DeliveryMethod @default(DELIVERY)
+  placedAt          DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  idempotencyKey    String         @unique
+  currency          String         @default("USD")
+
+  // Relations
+  user       User        @relation(fields: [userId], references: [id])
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  orderItems OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  menuItemId     String
+  quantity       Int
+  unitPriceCents Int
+  notes          String?
+  version        Int    @default(1)
+
+  // Relations
+  order    Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem          @relation(fields: [menuItemId], references: [id])
+  options  OrderItemOption[]
+
+  @@map("order_items")
+}
+
+model OrderItemOption {
+  id                      String @id @default(cuid())
+  orderItemId             String
+  optionId                String
+  nameSnapshot            String // Store option name at time of order
+  priceDeltaCentsSnapshot Int    // Store price at time of order
+
+  // Relations
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  option    Option    @relation(fields: [optionId], references: [id])
+
+  @@map("order_item_options")
+}
+
+model Favorite {
+  id           String @id @default(cuid())
+  userId       String
+  restaurantId String
+
+  // Relations
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId])
+  @@map("favorites")
+}
+
+model Promo {
+  id               String      @id @default(cuid())
+  code             String      @unique
+  description      String
+  discountType     DiscountType
+  value            Decimal     @db.Decimal(10, 2)
+  startsAt         DateTime
+  endsAt           DateTime
+  restaurantId     String?     // null means global promo
+  maxRedemptions   Int?        // null means unlimited
+  redemptionCount  Int         @default(0)
+
+  @@map("promos")
+}
+
+model Flag {
+  id        String     @id @default(cuid())
+  type      FlagType
+  refId     String     // ID of the flagged entity
+  notes     String?
+  status    FlagStatus @default(OPEN)
+  createdAt DateTime   @default(now())
+
+  @@map("flags")
+}
+
+// Enums
+enum Role {
+  CUSTOMER
+  MERCHANT
+  ADMIN
+}
+
+enum OrderStatus {
+  CREATED
+  CONFIRMED
+  PREPARING
+  PICKED_UP
+  ARRIVING
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryMethod {
+  DELIVERY
+  PICKUP
+}
+
+enum DiscountType {
+  PERCENT
+  AMOUNT
+}
+
+enum FlagType {
+  MENU
+  REVIEW
+  RESTAURANT
+  USER
+}
+
+enum FlagStatus {
+  OPEN
+  CLOSED
+}

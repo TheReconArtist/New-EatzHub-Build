@@ -1,0 +1,80 @@
+[
+  {
+    "id": "rest-001",
+    "name": "Bella Italia",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["Italian", "Pizza", "Pasta"],
+    "rating": 4.7,
+    "deliveryEtaMins": 25,
+    "minOrder": 1500,
+    "address": "123 Main St, West Palm Beach, FL",
+    "isOpen": true,
+    "distanceKm": 2.3
+  },
+  {
+    "id": "rest-002",
+    "name": "Sushi Master",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["Japanese", "Sushi", "Asian"],
+    "rating": 4.9,
+    "deliveryEtaMins": 30,
+    "minOrder": 2000,
+    "address": "456 Ocean Ave, Miami, FL",
+    "isOpen": true,
+    "distanceKm": 3.1
+  },
+  {
+    "id": "rest-003",
+    "name": "Taco Fiesta",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["Mexican", "Tacos", "Latin"],
+    "rating": 4.5,
+    "deliveryEtaMins": 20,
+    "minOrder": 1000,
+    "address": "789 Beach Blvd, Boca Raton, FL",
+    "isOpen": true,
+    "distanceKm": 1.8
+  },
+  {
+    "id": "rest-004",
+    "name": "Burger Palace",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["American", "Burgers", "Fast Food"],
+    "rating": 4.3,
+    "deliveryEtaMins": 15,
+    "minOrder": 800,
+    "address": "321 Park Ave, West Palm Beach, FL",
+    "isOpen": true,
+    "distanceKm": 1.2
+  },
+  {
+    "id": "rest-005",
+    "name": "Thai Spice",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["Thai", "Asian", "Curry"],
+    "rating": 4.6,
+    "deliveryEtaMins": 35,
+    "minOrder": 1200,
+    "address": "555 Sunset Dr, Miami, FL",
+    "isOpen": false,
+    "distanceKm": 4.5
+  },
+  {
+    "id": "rest-006",
+    "name": "Mediterranean Grill",
+    "logoUrl": "/placeholder.svg?height=100&width=100",
+    "coverUrl": "/placeholder.svg?height=400&width=1200",
+    "cuisines": ["Mediterranean", "Greek", "Healthy"],
+    "rating": 4.8,
+    "deliveryEtaMins": 28,
+    "minOrder": 1500,
+    "address": "888 Palm Way, Boca Raton, FL",
+    "isOpen": true,
+    "distanceKm": 2.7
+  }
+]
